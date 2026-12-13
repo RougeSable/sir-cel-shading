@@ -210,3 +210,21 @@ les rapports d'erreurs (leur forme, un rapport par erreur et par session, les
 rapports de plantage depuis un journal de jeu, le nettoyage des données du
 joueur sur un journal de jeu dans `tests/Data`, la file et ses échecs). Ils
 n'ont besoin ni du jeu ni de Pulsar.
+
+**Banc des crochets.** `CrochetsDuJeuTests` pose les accroches du greffon
+exactement comme au chargement dans le jeu (`Accroches.Poser`, sur la méthode
+que `RenderEngine.Resolve` trouve) contre les bibliothèques du jeu installé,
+dans le dossier donné par `SE_BIN64`, sans lancer le jeu. Il vérifie la liste
+exacte des méthodes du jeu accrochées (une seule : `MyToneMapping.Run`), échoue
+avec un message qui nomme la méthode quand une accroche ne se pose pas (méthode
+introuvable, paramètres changés, accroche refusée), et retire ses accroches à
+la fin. Les tests visent le .NET Framework comme le jeu : ils ne tournent que
+sous Windows.
+
+    dotnet test tests/tests.csproj --filter FullyQualifiedName~CrochetsDuJeuTests
+
+Si la variable d'environnement `SIR_ACCROCHES_RELEVEES` est posée, le banc y
+écrit le relevé des méthodes accrochées, une ligne par méthode, triées, sans
+doublon, au format du relevé `greffes.txt` de Sir Correctifs Torch :
+`Sir Cel Shading;VRageRender.MyToneMapping.Run(ISrvBindable, ISrvBindable, ISrvBindable, Boolean, String, Boolean)`.
+Le studio repasse ce banc à chaque mise à jour du jeu installé.

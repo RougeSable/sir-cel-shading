@@ -1,20 +1,31 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Tests de Sir Cel Shading. Ils couvrent la logique pure du greffon
-    (Source/Logic), dont les sources sont incluses ici : ils tournent sans le
-    jeu et sans Pulsar.
+    // Tests de Sir Cel Shading. Ils couvrent la logique pure du greffon
+    // (Source/Logic), dont les sources sont incluses ici : ils tournent sans le
+    // jeu et sans Pulsar.
 
-      dotnet test tests/tests.csproj
+    // Le banc des crochets (CrochetsDuJeuTests) pose les accroches du greffon,
+    // comme au chargement dans le jeu, contre les bibliothèques du jeu installé :
+    // le dossier Bin64 est donné par la variable SE_BIN64, sinon par
+    // jeu-installe/Bin64 à côté du dépôt. Le jeu n'est pas lancé. Le greffon vise
+    // le .NET Framework du jeu : les tests aussi, et ne tournent que sous Windows.
+
+    //   dotnet test tests/tests.csproj
+    //   dotnet test tests/tests.csproj (filtre : FullyQualifiedName~CrochetsDuJeuTests)
   -->
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
     <AssemblyName>sir-cel-shading.tests</AssemblyName>
     <RootNamespace>SirCelShading.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <Nullable>disable</Nullable>
+    <!-- // Les sources de Source/Logic sont aussi dans l'assemblage du greffon : celles d'ici passent d'abord. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +41,26 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- // La même version que le greffon, que Pulsar fournit au jeu et qui n'est pas ici. -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.3" />
+    <!-- // Compris dans .NET 9, absent de .NET Framework : les tests de rapports lisent du JSON. -->
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <!-- // Le jeu livre SharpDX 4.2.0 dans son dossier Bin64, mais la copie du jeu installé n'en porte pas toujours :
+       // le banc lit les signatures du moteur de rendu, qui en dépendent. Même version que le jeu. -->
+  <ItemGroup>
+    <PackageReference Include="SharpDX" Version="4.2.0" />
+    <PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
+    <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <PackageReference Include="SharpDX.D3DCompiler" Version="4.2.0" />
+    <PackageReference Include="SharpDX.Mathematics" Version="4.2.0" />
+  </ItemGroup>
+
+  <!-- // Le greffon tel que Pulsar le compile, contre le jeu installé (SE_BIN64). -->
+  <ItemGroup>
+    <ProjectReference Include="../sir-cel-shading.csproj" />
   </ItemGroup>
 
 </Project>

@@ -129,11 +129,7 @@ namespace SirCelShading
                 return;
 
             m_harmony = new Harmony(Id);
-            var pass = typeof(FinalColorsPass);
-            m_harmony.Patch(m_engine.Run,
-                prefix: new HarmonyMethod(pass.GetMethod("Prefix")),
-                postfix: new HarmonyMethod(pass.GetMethod("Postfix")),
-                finalizer: new HarmonyMethod(pass.GetMethod("Finalizer")));
+            Accroches.Poser(m_harmony, m_engine.Run);
             m_patched = true;
             Log("accroché à MyToneMapping.Run, profondeur en t" + ShaderSource.DepthSlot
                 + ", albédo en t" + ShaderSource.AlbedoSlot + ", shader écrit dans " + shaderPath);
@@ -263,7 +259,7 @@ namespace SirCelShading
 
                 // Seulement nos correctifs, jamais ceux d'un autre.
                 if (m_harmony != null)
-                    m_harmony.UnpatchAll(Id);
+                    Accroches.Retirer(m_harmony);
             }
             catch (Exception e)
             {

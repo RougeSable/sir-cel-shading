@@ -172,7 +172,7 @@ namespace SirCelShading
             foreach (ShaderVariant variant in Enum.GetValues(typeof(ShaderVariant)))
             {
                 var definitions = ShaderVariants.Macros(variant, settings);
-                var macros = RenderEngine.ToSharpDX(definitions);
+                var macros = Engine.ToGameMacros(definitions);
                 var description = variant + " (" + string.Join(" ", definitions) + ")";
 
                 // D'abord le compilateur du jeu, qui refuse sans planter : nul, ou

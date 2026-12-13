@@ -54,9 +54,6 @@
     <Reference Include="VRage.Math"><HintPath>$(Bin64)\VRage.Math.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="VRage.Render"><HintPath>$(Bin64)\VRage.Render.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="VRage.Render11"><HintPath>$(Bin64)\VRage.Render11.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SharpDX"><HintPath>$(Bin64)\SharpDX.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SharpDX.Direct3D11"><HintPath>$(Bin64)\SharpDX.Direct3D11.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SharpDX.D3DCompiler"><HintPath>$(Bin64)\SharpDX.D3DCompiler.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
   <Target Name="CheckTheGame" BeforeTargets="ResolveAssemblyReferences">

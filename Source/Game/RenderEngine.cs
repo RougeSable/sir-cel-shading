@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SharpDX.Direct3D;
 using VRageRender;
 
 namespace SirCelShading
@@ -33,6 +32,11 @@ namespace SirCelShading
 
         // MyComputeShaders.Create(string, ShaderMacro[]): MyComputeShaders.Id
         public MethodInfo Create;
+
+        // SharpDX.Direct3D.ShaderMacro, lu dans la signature de Compile : le
+        // greffon ne se compile pas contre SharpDX, le jeu le fournit à
+        // l'exécution.
+        public Type MacroType;
 
         // MyRender11.RC.ComputeShader.SetSrv(int, ISrvBindable)
         public PropertyInfo RenderContext;
@@ -86,13 +90,28 @@ namespace SirCelShading
             if (computeShaders == null || r.IdType == null) { missing = "VRageRender.MyComputeShaders.Id"; return null; }
             if (r.Fields.Any(f => f.FieldType != r.IdType)) { missing = "MyToneMapping.m_cs de type MyComputeShaders.Id"; return null; }
 
-            r.Create = computeShaders.GetMethod("Create", Static, null,
-                new[] { typeof(string), typeof(ShaderMacro[]) }, null);
-            if (r.Create == null || r.Create.ReturnType != r.IdType) { missing = "MyComputeShaders.Create(string, ShaderMacro[])"; return null; }
-
-            r.Compile = typeof(MyShaderCompiler).GetMethod("Compile", Static, null,
-                new[] { typeof(string), typeof(ShaderMacro[]), typeof(MyShaderProfile), typeof(string), typeof(bool) }, null);
+            // Les macros du jeu : SharpDX.Direct3D.ShaderMacro[], lu dans la
+            // signature de Compile.
+            foreach (var candidate in typeof(MyShaderCompiler).GetMethods(Static))
+            {
+                var p = candidate.GetParameters();
+                if (candidate.Name == "Compile" && p.Length == 5
+                    && p[0].ParameterType == typeof(string)
+                    && p[1].ParameterType.IsArray
+                    && p[1].ParameterType.GetElementType().Name == "ShaderMacro"
+                    && p[2].ParameterType == typeof(MyShaderProfile)
+                    && p[3].ParameterType == typeof(string)
+                    && p[4].ParameterType == typeof(bool))
+                {
+                    r.Compile = candidate;
+                    r.MacroType = p[1].ParameterType.GetElementType();
+                }
+            }
             if (r.Compile == null || r.Compile.ReturnType != typeof(byte[])) { missing = "MyShaderCompiler.Compile(string, ShaderMacro[], MyShaderProfile, string, bool)"; return null; }
+
+            r.Create = computeShaders.GetMethod("Create", Static, null,
+                new[] { typeof(string), r.MacroType.MakeArrayType() }, null);
+            if (r.Create == null || r.Create.ReturnType != r.IdType) { missing = "MyComputeShaders.Create(string, ShaderMacro[])"; return null; }
 
             var render11 = render.GetType("VRageRender.MyRender11");
             r.RenderContext = render11 == null ? null : render11.GetProperty("RC", Static);
@@ -141,11 +160,12 @@ namespace SirCelShading
             return r;
         }
 
-        public static ShaderMacro[] ToSharpDX(IList<MacroDefinition> macros)
+        // Les macros au format du jeu (SharpDX.Direct3D.ShaderMacro[]).
+        public Array ToGameMacros(IList<MacroDefinition> macros)
         {
-            var result = new ShaderMacro[macros.Count];
+            var result = Array.CreateInstance(MacroType, macros.Count);
             for (var i = 0; i < macros.Count; i++)
-                result[i] = new ShaderMacro(macros[i].Name, macros[i].Value);
+                result.SetValue(Activator.CreateInstance(MacroType, macros[i].Name, macros[i].Value), i);
             return result;
         }
 
